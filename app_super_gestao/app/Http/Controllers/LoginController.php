@@ -42,7 +42,7 @@ class LoginController extends Controller
             $request->session()->put('nome', $exists->name);
             $request->session()->put('email', $exists->email);
             
-            return redirect()->route('app.clientes');
+            return redirect()->route('app.home');
         } else {
             return redirect()->route('site.login', ['erro' => 1]);
         }
