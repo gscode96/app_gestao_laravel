@@ -22,7 +22,7 @@ class LogAcessoMiddleware
         $resposta = $next($request);
         $resposta->setStatusCode(201, 'O status da resposta foi alterado para 201');
 
-        return $next($request);
+        return $resposta;
     
     }
 }
