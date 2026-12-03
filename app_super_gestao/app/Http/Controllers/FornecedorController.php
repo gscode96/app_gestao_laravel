@@ -16,13 +16,22 @@ class FornecedorController extends Controller
     {
         // Aqui você pode implementar a lógica para listar os fornecedores com base nos dados do formulário
         // Por enquanto, apenas retornamos a view de listagem
-        return view('app.fornecedor.listar');
+        $fornecedores = Fornecedor::where('nome','like','%'.$request->input('nome').'%')
+        ->where('site','like','%'.$request->input('site').'%')
+        ->where('uf','like','%'.$request->input('uf').'%')
+        ->where('email','like','%'.$request->input('email').'%')
+        ->get();
+    
+
+        return view('app.fornecedor.listar',['fornecedores'=> $fornecedores]);
     }
  
     public function adicionar(Request $request)
     {
         $msg = '';
-        if ($request->input('_token') != '') {
+
+        // Se o token não estiver vazio e o id estiver vazio, significa que é um novo cadastro
+        if ($request->input('_token') != '' && $request->input('id') == '') {
 
             $regras = [
                 'nome' => 'required|min:3|max:40',
@@ -40,9 +49,25 @@ class FornecedorController extends Controller
             $request->validate($regras, $feedback);
             Fornecedor::create($request->all());
             $msg = 'Cadastro realizado com sucesso!';
+        } elseif ($request->input('_token') != '' && $request->input('id') != '') {
+            // Se o token não estiver vazio e o id não estiver vazio, significa que é uma atualização existente
+            $fornecedor = Fornecedor::find($request->input('id'));
+            $update = $fornecedor->update($request->all());
+            $msg = 'Atualização realizada com sucesso!';
+            if (!$update) {
+                $msg = 'Erro ao atualizar o fornecedor!';
+            }
+            return redirect()->route('app.fornecedor.editar', ['id' => $request->input('id'), 'msg' => $msg]);
         }
 
         return view('app.fornecedor.adicionar', ['msg' => $msg]);
+    }
+
+    public function editar($id, $msg = '')
+    {
+       
+        $fornecedor = Fornecedor::find($id);
+        return view('app.fornecedor.adicionar', ['fornecedor' => $fornecedor, 'msg' => $msg]);
     }
 
 }
