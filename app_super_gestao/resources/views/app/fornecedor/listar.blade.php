@@ -33,7 +33,8 @@
                                 <td>{{ $fornecedor->site }}</td>
                                 <td>{{ $fornecedor->uf }}</td>
                                 <td>{{ $fornecedor->email }}</td>
-                                <td><a href="#">Excluir</a></td>
+                                <td><a href="{{ route('app.fornecedor.excluir', ['id' => $fornecedor->id]) }}">Excluir</a>
+                                </td>
                                 <td><a href="{{ route('app.fornecedor.editar', ['id' => $fornecedor->id]) }}">Editar</a>
                                 </td>
                             </tr>
@@ -41,6 +42,12 @@
                     </tbody>
                 </table>
                 {{ $fornecedores->appends($request)->links('pagination::bootstrap-4') }}
+                <br>
+                Exibindo {{ $fornecedores->count() }} de {{ $fornecedores->total() }} fornecedores.
+                <br>
+                @if (isset($msg) && $msg != '')
+                    <p style="color: green; text-align: center">{{ $msg }}</p>
+                @endif
             </div>
         </div>
     </div>

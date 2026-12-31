@@ -12,7 +12,7 @@ class FornecedorController extends Controller
         return view('app.fornecedor.index');
     }
 
-    public function listar(Request $request)
+    public function listar(Request $request, $msg = '')
     {
         // Aqui você pode implementar a lógica para listar os fornecedores com base nos dados do formulário
         // Por enquanto, apenas retornamos a view de listagem
@@ -20,10 +20,10 @@ class FornecedorController extends Controller
         ->where('site','like','%'.$request->input('site').'%')
         ->where('uf','like','%'.$request->input('uf').'%')
         ->where('email','like','%'.$request->input('email').'%')
-        ->paginate(2);
+        ->paginate(10);
     
 
-        return view('app.fornecedor.listar',['fornecedores'=> $fornecedores , 'request' => $request->all()]);
+        return view('app.fornecedor.listar',['fornecedores'=> $fornecedores , 'request' => $request->all(), 'msg' => $msg]);
     }
  
     public function adicionar(Request $request)
@@ -68,6 +68,18 @@ class FornecedorController extends Controller
        
         $fornecedor = Fornecedor::find($id);
         return view('app.fornecedor.adicionar', ['fornecedor' => $fornecedor, 'msg' => $msg]);
+    }
+
+    public function excluir($id)
+    {
+        $fornecedor = Fornecedor::find($id);
+        if ($fornecedor) {
+            $fornecedor->delete();
+            $msg = 'Fornecedor excluído com sucesso!';
+        } else {
+            $msg = 'Fornecedor não encontrado!';
+        }
+        return redirect()->route('app.fornecedor.listar', ['msg' => $msg]);
     }
 
 }
